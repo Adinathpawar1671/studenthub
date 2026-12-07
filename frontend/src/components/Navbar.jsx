@@ -1,0 +1,9 @@
+import React,{useState} from 'react';
+import {NavLink,Link,useNavigate} from 'react-router-dom';
+import {useAuth} from '../context/AuthContext';
+import {BookOpen,Menu,X,LogOut} from 'lucide-react';
+export function Navbar(){
+ const {user,logout}=useAuth(),navigate=useNavigate();
+ const [open,setOpen]=useState(false),[error,setError]=useState('');
+ return <header className="campus-header"><div className="container campus-top"><Link className="campus-brand" to="/" onClick={()=>setOpen(false)}><BookOpen size={29}/><span>StudentHub<small>Fergusson College, Pune</small></span></Link><button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button><nav className={'campus-nav '+(open?'nav-open':'')} aria-label="Main navigation">{[['/','Home'],['/spaces','Notice boards'],['/campus','Campus services'],['/search','Search'],['/managers','Directory'],['/request-space','Request a space']].map(([path,label])=><NavLink key={path} to={path} end={path==='/'} onClick={()=>setOpen(false)}>{label}</NavLink>)}<div className="campus-account">{user?<><Link to={user.role==='SUPER_ADMIN'?'/admin/dashboard':user.role==='STUDENT'?'/campus/account':'/manager/dashboard'} onClick={()=>setOpen(false)}>Dashboard</Link><Link to="/campus/account" onClick={()=>setOpen(false)}>Campus account</Link><Link to="/change-password" onClick={()=>setOpen(false)}>Password</Link><button className="btn btn-secondary" onClick={async()=>{try{await logout();setOpen(false);navigate('/');}catch{setError('Sign out failed. Please retry.');}}}><LogOut size={15}/> Sign out</button></>:<><Link to="/student/login" onClick={()=>setOpen(false)}>Student</Link><Link to="/manager/login" onClick={()=>setOpen(false)}>Manager</Link><Link className="btn btn-primary" to="/admin/login" onClick={()=>setOpen(false)}>Admin</Link></>}</div></nav></div>{error&&<p role="alert">{error}</p>}</header>;
+}
