@@ -184,7 +184,7 @@ def update_notice_admin(
     for field, value in update_data.items():
         setattr(notice, field, value)
 
-    notice.updated_at = datetime.now(timezone.utc)
+    notice.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
     db.add(AuditEvent(actor_id=admin.id, action="admin."+__import__("sys")._getframe().f_code.co_name,target="admin mutation"))
     db.commit()
     db.refresh(notice)

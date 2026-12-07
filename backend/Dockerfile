@@ -14,4 +14,4 @@ COPY --from=frontend /build/dist ./frontend/dist
 RUN useradd --create-home appuser && mkdir uploads && chown appuser:appuser uploads
 USER appuser
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && exec python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && python -m backend.bootstrap --from-env && exec python -m uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
